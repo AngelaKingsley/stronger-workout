@@ -80,13 +80,11 @@ function renderEditor(){
   if(saved){$('#editWorkoutName').value=saved.name;$('#editWorkoutFocus').value=saved.focus||'';$('#editWorkoutItems').value=saved.items.map(x=>`${x[0]} | ${x[1]} | ${x[2]} | ${x[3]||''} | ${x[4]||90} | ${x[5]||''}`).join('\n')}
   toast(`${name} saved`);
  }
- panel.onclick=(event)=>{
-  const button=event.target.closest('button');if(!button||!panel.contains(button))return;
-  if(button.id==='closeEditor'){event.preventDefault();panel.classList.add('hidden');return}
-  if(button.id==='saveWorkoutEdits'){event.preventDefault();saveEditorChanges();return}
-  if(button.id==='applyLibraryExercise'){event.preventDefault();const chosen=choice.value;if(!chosen){toast('Choose an exercise first');return}const lines=$('#editWorkoutItems').value.split('\n').filter(x=>x.trim());const line=`${chosen} | ${Math.max(1,Number($('#librarySets').value)||3)} | ${Math.max(1,Number($('#libraryReps').value)||10)}${$('#libraryGroup').value.trim()?' | '+$('#libraryGroup').value.trim().toUpperCase():''}`;if(target.value==='add')lines.push(line);else lines[Number(target.value)]=line;$('#editWorkoutItems').value=lines.join('\n');updateLibraryTargets();toast(target.value==='add'?'Exercise added':'Exercise replaced');return}
-  if(button.id==='addNewWorkout'){event.preventDefault();const id='custom'+Date.now();workouts.push({id,name:'New session',focus:'CUSTOM SESSION',items:[['New exercise',3,10]]});save();renderWorkouts();renderEditor();$('#editWorkoutSelect').value=id;$('#editWorkoutName').value='New session';$('#editWorkoutFocus').value='CUSTOM SESSION';$('#editWorkoutItems').value='New exercise | 3 | 10';return}
- };
+ // Bind each editor action directly to its button. This avoids relying on
+ // delegated bubbling, which was unreliable in the installed mobile app.
+ $('#closeEditor').addEventListener('click',event=>{event.preventDefault();event.stopPropagation();panel.classList.add('hidden')});
+ $('#saveWorkoutEdits').addEventListener('click',event=>{event.preventDefault();event.stopPropagation();saveEditorChanges()});
+ $('#addNewWorkout').addEventListener('click',event=>{event.preventDefault();event.stopPropagation();const id='custom'+Date.now();workouts.push({id,name:'New session',focus:'CUSTOM SESSION',items:[['New exercise',3,10]]});save();renderWorkouts();renderEditor();$('#editWorkoutSelect').value=id;$('#editWorkoutName').value='New session';$('#editWorkoutFocus').value='CUSTOM SESSION';$('#editWorkoutItems').value='New exercise | 3 | 10'});
 
 }
 $('#customiseBtn').onclick=renderEditor;
