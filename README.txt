@@ -21,3 +21,7 @@ Workout data is saved in this browser on this device using local storage. It is 
 - This is a static PWA; it is not a native Play Store app.
 - The app uses Google Fonts when online; system fallbacks are provided.
 - Programme week is selected manually in the Programme tab.
+
+
+VERSION 2 UPDATE
+You can now use TRAIN > CUSTOMISE MY WORKOUTS to rename sessions, change exercises, sets and reps, and add new sessions. Existing workout history and PBs are preserved on the same device. Export a backup regularly from PROGRESS.
