@@ -1,4 +1,4 @@
-STRONGER — VERSION 5
+STRONGER — VERSION 7
 
 This version builds on STRONGER Version 3 and adds your eight captured Hevy training blocks.
 
@@ -22,5 +22,9 @@ EDITING
 INSTALL / UPDATE
 - Upload the contents of this ZIP to the root of your GitHub Pages repository, replacing the existing app files.
 - Keep the file names and folder structure unchanged.
-- The service worker cache has been bumped to v4 so the updated app can load.
+- The service worker cache has been bumped to v7 so the updated app can load.
 - Do not clear browser/app storage or uninstall the app during the update.
+
+
+VERSION 7 FIX
+- Corrected exercise library construction so the editor initializes fully and its Save Changes / Close buttons are bound.
