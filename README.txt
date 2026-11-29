@@ -1,27 +1,26 @@
-# STRONGER Workout Tracker
+STRONGER — VERSION 4
 
-A simple installable Progressive Web App (PWA) for the STRONGER 14-week, four-day programme.
+This version builds on STRONGER Version 3 and adds your eight captured Hevy training blocks.
 
-## Publish with GitHub Pages
-1. Open your `stronger-workout` repository on GitHub.
-2. Choose **Add file → Upload files**.
-3. Extract this ZIP on your computer first, then drag the *contents* of this folder into the upload area (not the ZIP itself).
-4. Commit the files to the `main` branch.
-5. Open **Settings → Pages**.
-6. Under **Build and deployment**, choose **Deploy from a branch**, select `main` and `/ (root)`, then **Save**.
-7. Wait for GitHub Pages to publish. Your site address will be shown in Settings → Pages.
+PROGRAMME
+- 8 blocks, 3 weeks each (24 weeks total)
+- Four sessions per block: Upper Body 1, Upper Body 2, Lower Body 1, Lower Body 2
+- Sets, reps, exercise notes and rest intervals are stored with each routine
+- The same four sessions repeat across the three weeks in each block
+- Block 9 can be added later by extending programme-data.js
 
-## Install on Android
-Open the published HTTPS site in Chrome on Android, open the three-dot menu and choose **Install app** (or **Add to Home screen**).
+TRACKING
+- Workout history and personal bests are retained in the existing stronger-v1 local storage key.
+- Export your workout data regularly using Progress > Export my workout data.
+- Data remains stored locally on each device/browser and does not automatically sync between devices.
 
-## Data and privacy
-Workout data is saved in this browser on this device using local storage. It is not uploaded to GitHub or synchronised between devices. Use **Progress → Export my workout data** to save a JSON backup regularly. Clearing browser data may erase workout history.
+EDITING
+- Use Customise My Workouts to swap or add exercises from the exercise library.
+- Use the optional superset letter field to group exercises with the same letter.
+- Changes are saved on this device. Selecting another programme week loads that week's block routines.
 
-## Notes
-- This is a static PWA; it is not a native Play Store app.
-- The app uses Google Fonts when online; system fallbacks are provided.
-- Programme week is selected manually in the Programme tab.
-
-
-VERSION 2 UPDATE
-You can now use TRAIN > CUSTOMISE MY WORKOUTS to rename sessions, change exercises, sets and reps, and add new sessions. Existing workout history and PBs are preserved on the same device. Export a backup regularly from PROGRESS.
+INSTALL / UPDATE
+- Upload the contents of this ZIP to the root of your GitHub Pages repository, replacing the existing app files.
+- Keep the file names and folder structure unchanged.
+- The service worker cache has been bumped to v4 so the updated app can load.
+- Do not clear browser/app storage or uninstall the app during the update.

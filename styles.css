@@ -21,3 +21,4 @@
 .library-tools{margin-top:20px;padding:15px;border:1px solid #39434a;border-radius:10px;background:#111619}
 .library-row{display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:8px;margin:10px 0}
 .library-tools>.secondary{width:100%;margin-top:10px}
+.exercise-note{margin-top:8px;padding:9px 11px;border-left:2px solid var(--accent,#b8f36b);background:rgba(255,255,255,.045);border-radius:0 8px 8px 0;color:#b8bec5;font-size:.82rem;line-height:1.45}
