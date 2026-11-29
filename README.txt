@@ -1,4 +1,4 @@
-STRONGER — VERSION 4
+STRONGER — VERSION 5
 
 This version builds on STRONGER Version 3 and adds your eight captured Hevy training blocks.
 

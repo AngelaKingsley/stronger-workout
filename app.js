@@ -27,7 +27,7 @@ function renderProgramme(){const sel=$('#weekSelect');sel.innerHTML=Array.from({
 function renderEditor(){
  const panel=$('#workoutEditor');
  panel.classList.remove('hidden');
- panel.innerHTML=`<div class="editor-top"><div><div class="eyebrow">MAKE IT YOURS</div><h2>Edit your sessions</h2></div><button class="small-btn" id="closeEditor">CLOSE ×</button></div>
+ panel.innerHTML=`<div class="editor-top"><div><div class="eyebrow">MAKE IT YOURS</div><h2>Edit your sessions</h2></div><button class="small-btn" id="closeEditor" type="button">CLOSE ×</button></div>
  <p class="editor-help">Choose a workout, then change its name, focus or exercises. Put one exercise on each line in this format: <b>Exercise name | sets | reps</b>. Example: Back squat | 4 | 8. Add a fourth value (A, B, C...) to group exercises into a superset: Bench press | 3 | 10 | A</p>
  <label class="editor-label" for="editWorkoutSelect">CHOOSE SESSION</label>
  <select id="editWorkoutSelect" class="editor-input">${workouts.map(w=>`<option value="${w.id}">${w.name}</option>`).join('')}</select>
@@ -40,7 +40,7 @@ function renderEditor(){
  <label class="editor-label" for="libraryTarget">ADD OR REPLACE</label><select id="libraryTarget" class="editor-input"><option value="add">Add to end of session</option></select>
  <div class="library-row"><input id="librarySets" class="editor-input" type="number" min="1" max="20" value="3" aria-label="Sets"><input id="libraryReps" class="editor-input" type="number" min="1" max="100" value="10" aria-label="Reps"><input id="libraryGroup" class="editor-input" type="text" maxlength="2" placeholder="Superset (e.g. A)" aria-label="Superset group"></div>
  <button class="secondary" id="applyLibraryExercise" type="button">ADD / REPLACE EXERCISE</button></div>
- <div class="editor-actions"><button class="primary" id="saveWorkoutEdits">SAVE CHANGES</button><button class="secondary" id="addNewWorkout">+ ADD NEW SESSION</button></div>
+ <div class="editor-actions"><button class="primary" id="saveWorkoutEdits" type="button">SAVE CHANGES</button><button class="secondary" id="addNewWorkout" type="button">+ ADD NEW SESSION</button></div>
  <p class="editor-note">Your workout history and personal bests are kept when you edit sessions. Group exercises with the same superset letter (A, B, etc.). Your changes are saved on this device.</p>`;
  const select=$('#editWorkoutSelect');
  function loadSelected(){
@@ -55,9 +55,9 @@ function renderEditor(){
  function updateLibraryTargets(){const lines=$('#editWorkoutItems').value.split('\n').filter(x=>x.trim());target.innerHTML='<option value="add">Add to end of session</option>'+lines.map((line,i)=>`<option value="${i}">Replace: ${line.split('|')[0].trim()}</option>`).join('')}
  search.oninput=populateLibrary;$('#editWorkoutItems').oninput=updateLibraryTargets;populateLibrary();updateLibraryTargets();
  $('#applyLibraryExercise').onclick=()=>{const chosen=choice.value;if(!chosen){toast('Choose an exercise first');return}const lines=$('#editWorkoutItems').value.split('\n').filter(x=>x.trim());const line=`${chosen} | ${Math.max(1,Number($('#librarySets').value)||3)} | ${Math.max(1,Number($('#libraryReps').value)||10)}${$('#libraryGroup').value.trim()?' | '+$('#libraryGroup').value.trim().toUpperCase():''}`;if(target.value==='add')lines.push(line);else lines[Number(target.value)]=line;$('#editWorkoutItems').value=lines.join('\n');updateLibraryTargets();toast(target.value==='add'?'Exercise added':'Exercise replaced')};
- $('#closeEditor').onclick=()=>panel.classList.add('hidden');
- $('#saveWorkoutEdits').onclick=()=>{
-  const w=workouts.find(x=>x.id===select.value);
+ function saveEditorChanges(){
+  const w=workouts.find(x=>x.id===$('#editWorkoutSelect').value);
+  if(!w){toast('Choose a session first');return}
   const name=$('#editWorkoutName').value.trim();
   const lines=$('#editWorkoutItems').value.split('\n').map(x=>x.trim()).filter(Boolean);
   const items=[];
@@ -65,22 +65,29 @@ function renderEditor(){
    const parts=line.split('|').map(x=>x.trim());
    const exName=parts[0], sets=Number(parts[1]), reps=Number(parts[2]);
    if(!exName||!Number.isInteger(sets)||sets<1||sets>20||!Number.isInteger(reps)||reps<1||reps>100){toast('Check each line: Exercise | sets | reps');return}
-   const group=(parts[3]||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,2);const rest=Math.max(0,Math.min(600,Number(parts[4])||90));const note=parts.slice(5).join(' | ').trim();items.push([exName,sets,reps,group,rest,note]);
+   const group=(parts[3]||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,2);
+   const rest=Math.max(0,Math.min(600,Number(parts[4])||90));
+   const note=parts.slice(5).join(' | ').trim();
+   items.push([exName,sets,reps,group,rest,note]);
   }
   if(!name||!items.length){toast('Add a session name and at least one exercise');return}
-  const oldName=w.name;w.name=name;w.focus=$('#editWorkoutFocus').value.trim()||'YOUR CUSTOM SESSION';w.items=items;
-  // Keep existing logged history intact; new exercise drafts start fresh.
+  w.name=name;w.focus=$('#editWorkoutFocus').value.trim()||'YOUR CUSTOM SESSION';w.items=items;
   if(state.draft[w.id]){const next={};items.forEach(ex=>{next[ex[0]]=state.draft[w.id][ex[0]]||Array.from({length:ex[1]},()=>({weight:'',reps:ex[2],done:false}))});state.draft[w.id]=next}
-  save();renderWorkouts();renderProgress();renderEditor();$('#editWorkoutSelect').value=w.id;loadEditorSelection();
+  save();renderWorkouts();renderProgress();
+  // Rebuild the editor, then restore the selected session using the new controls.
+  const savedId=w.id;renderEditor();$('#editWorkoutSelect').value=savedId;
+  const saved=workouts.find(x=>x.id===savedId);
+  if(saved){$('#editWorkoutName').value=saved.name;$('#editWorkoutFocus').value=saved.focus||'';$('#editWorkoutItems').value=saved.items.map(x=>`${x[0]} | ${x[1]} | ${x[2]} | ${x[3]||''} | ${x[4]||90} | ${x[5]||''}`).join('\n')}
   toast(`${name} saved`);
+ }
+ panel.onclick=(event)=>{
+  const button=event.target.closest('button');if(!button||!panel.contains(button))return;
+  if(button.id==='closeEditor'){event.preventDefault();panel.classList.add('hidden');return}
+  if(button.id==='saveWorkoutEdits'){event.preventDefault();saveEditorChanges();return}
+  if(button.id==='applyLibraryExercise'){event.preventDefault();const chosen=choice.value;if(!chosen){toast('Choose an exercise first');return}const lines=$('#editWorkoutItems').value.split('\n').filter(x=>x.trim());const line=`${chosen} | ${Math.max(1,Number($('#librarySets').value)||3)} | ${Math.max(1,Number($('#libraryReps').value)||10)}${$('#libraryGroup').value.trim()?' | '+$('#libraryGroup').value.trim().toUpperCase():''}`;if(target.value==='add')lines.push(line);else lines[Number(target.value)]=line;$('#editWorkoutItems').value=lines.join('\n');updateLibraryTargets();toast(target.value==='add'?'Exercise added':'Exercise replaced');return}
+  if(button.id==='addNewWorkout'){event.preventDefault();const id='custom'+Date.now();workouts.push({id,name:'New session',focus:'CUSTOM SESSION',items:[['New exercise',3,10]]});save();renderWorkouts();renderEditor();$('#editWorkoutSelect').value=id;$('#editWorkoutName').value='New session';$('#editWorkoutFocus').value='CUSTOM SESSION';$('#editWorkoutItems').value='New exercise | 3 | 10';return}
  };
- function loadEditorSelection(){const s=$('#editWorkoutSelect');s.value=select.value;const w=workouts.find(x=>x.id===s.value);if(w){$('#editWorkoutName').value=w.name;$('#editWorkoutFocus').value=w.focus||'';$('#editWorkoutItems').value=w.items.map(x=>`${x[0]} | ${x[1]} | ${x[2]} | ${x[3]||''} | ${x[4]||90} | ${x[5]||''}`).join('\n')}}
- $('#addNewWorkout').onclick=()=>{
-  const id='custom'+Date.now();
-  workouts.push({id,name:'New session',focus:'CUSTOM SESSION',items:[['New exercise',3,10]]});
-  save();renderWorkouts();renderEditor();$('#editWorkoutSelect').value=id;
-  const w=workouts.find(x=>x.id===id);$('#editWorkoutName').value=w.name;$('#editWorkoutFocus').value=w.focus;$('#editWorkoutItems').value='New exercise | 3 | 10';
- };
+
 }
 $('#customiseBtn').onclick=renderEditor;
 
