@@ -125,4 +125,4 @@ $('#closeTimer').onclick=()=>{$('#timer').classList.add('hidden');stopTimer()};$
 $('#exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='stronger-workout-backup.json';a.click();URL.revokeObjectURL(a.href);toast('Backup exported')};
 let toastTimeout;function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>t.classList.remove('show'),2300)}
 state.workouts=workouts;localStorage.setItem(KEY,JSON.stringify(state));renderStats();renderWorkouts();renderProgress();renderProgramme();
-if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{}));
