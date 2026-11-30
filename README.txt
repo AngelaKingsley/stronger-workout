@@ -1,4 +1,4 @@
-STRONGER — VERSION 7
+STRONGER — VERSION 8
 
 This version builds on STRONGER Version 3 and adds your eight captured Hevy training blocks.
 
@@ -22,9 +22,15 @@ EDITING
 INSTALL / UPDATE
 - Upload the contents of this ZIP to the root of your GitHub Pages repository, replacing the existing app files.
 - Keep the file names and folder structure unchanged.
-- The service worker cache has been bumped to v7 so the updated app can load.
+- The service worker cache has been bumped to v8 so the updated app can load.
 - Do not clear browser/app storage or uninstall the app during the update.
 
 
 VERSION 7 FIX
 - Corrected exercise library construction so the editor initializes fully and its Save Changes / Close buttons are bound.
+
+
+VERSION 8
+- Added Add Past Workout in Progress. Enter a workout date, choose a session, and enter weights/reps by set.
+- Past entries are included in history and can update personal bests, but do not mark that session as completed in the current programme week.
+- Previous-session references are ordered by the actual workout date.
