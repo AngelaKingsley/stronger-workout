@@ -24,3 +24,10 @@
 .exercise-note{margin-top:8px;padding:9px 11px;border-left:2px solid var(--accent,#b8f36b);background:rgba(255,255,255,.045);border-radius:0 8px 8px 0;color:#b8bec5;font-size:.82rem;line-height:1.45}
 
 .past-entry-button{margin-top:18px;width:100%}.past-workout-panel{margin-top:14px;padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:8px}.past-form-top{display:flex;justify-content:space-between;align-items:center;gap:10px}.past-form-top h3{font:700 24px 'Barlow Condensed';margin:0}.past-workout-panel .editor-help{font-size:12px;line-height:1.5;color:var(--muted)}.past-workout-panel .editor-label{display:block;margin:14px 0 6px;font-size:10px;letter-spacing:1px;color:var(--muted);font-weight:700}.past-workout-panel .editor-input{width:100%;background:#101416;border:1px solid #384147;border-radius:5px;color:white;padding:12px;font:13px 'DM Sans'}.past-exercise{margin:14px 0;padding:12px;background:var(--panel2);border-radius:6px}.past-exercise h4{font:700 18px 'Barlow Condensed';margin:0 0 6px}.past-workout-panel #savePastWorkout{width:100%;margin-top:10px}
+
+
+/* STRONGER v9 individual past exercise history */
+#pastExercisePanel #savePastExercise{width:100%;margin-top:12px}
+#pastExercisePanel #addPastExerciseSet{margin-top:12px}
+#pastExerciseSets{margin-top:8px}
+#pastExercisePanel .set-row{grid-template-columns:32px 1fr 1fr 40px}
