@@ -31,3 +31,6 @@
 #pastExercisePanel #addPastExerciseSet{margin-top:12px}
 #pastExerciseSets{margin-top:8px}
 #pastExercisePanel .set-row{grid-template-columns:32px 1fr 1fr 40px}
+
+/* STRONGER v10 manual history deletion controls */
+.history-actions{display:flex;align-items:center;gap:10px}.delete-history-btn{border:1px solid #754545;background:transparent;color:#ff8585;border-radius:4px;padding:6px 8px;font-size:9px;font-weight:800;letter-spacing:.5px}
