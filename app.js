@@ -20,9 +20,77 @@ $('#backToWorkouts').onclick=()=>{box.classList.add('hidden');$('#workoutGrid').
 box.querySelectorAll('.exercise').forEach(card=>{card.querySelectorAll('input').forEach(inp=>inp.onchange=()=>captureDraft());card.querySelector('.add-set').onclick=()=>{const row=document.createElement('div');row.className='set-row';const n=card.querySelectorAll('.set-row').length+1;row.innerHTML=`<span class="set-no">${n}</span><input type="number" min="0" step="0.5" placeholder="—" data-field="weight" data-set="${n-1}"><input type="number" min="0" step="1" placeholder="—" data-field="reps" data-set="${n-1}"><input class="check-set" type="checkbox" data-field="done" data-set="${n-1}">`;card.querySelector('.set-row:last-of-type')?.after(row);if(!row.previousElementSibling?.classList.contains('set-row'))card.querySelector('.set-head').after(row);row.querySelectorAll('input').forEach(x=>x.onchange=captureDraft);captureDraft()}});$('#finishWorkout').onclick=finishWorkout}
 function captureDraft(){if(!current)return;const d={};document.querySelectorAll('.exercise').forEach(card=>{const name=current.items[+card.dataset.ex][0];d[name]=[...card.querySelectorAll('.set-row')].map(row=>({weight:row.querySelector('[data-field=weight]').value,reps:row.querySelector('[data-field=reps]').value,done:row.querySelector('[data-field=done]').checked}))});state.draft[current.id]=d;save()}
 function finishWorkout(){captureDraft();const exercises=current.items.map(ex=>({name:ex[0],sets:state.draft[current.id][ex[0]]}));if(!exercises.some(e=>e.sets.some(s=>s.done))){toast('Tick at least one completed set first');return}const entry={id:current.id,name:current.name,week:state.week,date:new Date().toISOString(),exercises};state.history.push(entry);for(const e of exercises){for(const s of e.sets.filter(x=>x.done&&Number(x.weight)>0)){const old=state.pbs[e.name];if(!old||Number(s.weight)>old.weight||(Number(s.weight)===old.weight&&Number(s.reps)>old.reps))state.pbs[e.name]={weight:Number(s.weight),reps:Number(s.reps)||0,date:entry.date}}}delete state.draft[current.id];save();toast('Workout saved. Strong work!');current=null;$('#activeWorkout').classList.add('hidden');$('#workoutGrid').classList.remove('hidden');renderWorkouts();renderProgress()}
-function renderProgress(){const pbs=Object.entries(state.pbs);$('#pbList').innerHTML=pbs.length?pbs.map(([n,v])=>`<div class="list-row"><span>${n}<small>${new Date(v.date).toLocaleDateString('en-GB')}</small></span><strong>${v.weight} kg × ${v.reps}</strong></div>`).join(''):'<div class="empty">Your personal bests will appear here as you log workouts.</div>';const history=$('#historyList');const entries=state.history.map((h,index)=>({h,index})).sort((a,b)=>new Date(b.h.date)-new Date(a.h.date)).slice(0,30);history.innerHTML=entries.length?entries.map(({h,index})=>`<div class="list-row"><span>${h.name}<small>${h.manual?'PAST ENTRY · ':''}Week ${h.week} · ${new Date(h.date).toLocaleDateString('en-GB')}</small></span><span class="history-actions"><strong>${h.exercises.reduce((a,e)=>a+e.sets.filter(s=>s.done).length,0)} sets</strong>${h.manual?`<button class="delete-history-btn" type="button" data-delete-history="${index}" aria-label="Delete ${h.name}">DELETE</button>`:''}</span></div>`).join(''):'<div class="empty">No workouts logged yet. Your first session starts here.</div>';history.querySelectorAll('[data-delete-history]').forEach(btn=>btn.onclick=()=>{const index=Number(btn.dataset.deleteHistory);const entry=state.history[index];if(!entry||!entry.manual)return;if(!confirm(`Delete this past entry: ${entry.name}? This cannot be undone.`))return;state.history.splice(index,1);save();renderProgress();renderWorkouts();toast('Past entry deleted')});const add=$('#addPastWorkoutBtn');if(add)add.onclick=renderPastWorkoutForm;const addExercise=$('#addPastExerciseBtn');if(addExercise)addExercise.onclick=renderPastExerciseForm}
+function renderProgress(){const pbs=Object.entries(state.pbs);$('#pbList').innerHTML=pbs.length?pbs.map(([n,v])=>`<div class="list-row"><span>${n}<small>${new Date(v.date).toLocaleDateString('en-GB')}</small></span><strong>${v.weight} kg × ${v.reps}</strong></div>`).join(''):'<div class="empty">Your personal bests will appear here as you log workouts.</div>';const history=$('#historyList');const entries=state.history.map((h,index)=>({h,index})).sort((a,b)=>new Date(b.h.date)-new Date(a.h.date)).slice(0,30);history.innerHTML=entries.length?entries.map(({h,index})=>`<div class="list-row"><span>${h.name}<small>${h.manual?'PAST ENTRY · ':''}${h.sourceDate!==undefined?'Date: '+(h.sourceDate||'Unknown'):'Week '+h.week+' · '+new Date(h.date).toLocaleDateString('en-GB')}</small></span><span class="history-actions"><strong>${h.exercises.reduce((a,e)=>a+e.sets.filter(s=>s.done).length,0)} sets</strong>${h.manual?`<button class="delete-history-btn" type="button" data-delete-history="${index}" aria-label="Delete ${h.name}">DELETE</button>`:''}</span></div>`).join(''):'<div class="empty">No workouts logged yet. Your first session starts here.</div>';history.querySelectorAll('[data-delete-history]').forEach(btn=>btn.onclick=()=>{const index=Number(btn.dataset.deleteHistory);const entry=state.history[index];if(!entry||!entry.manual)return;if(!confirm(`Delete this past entry: ${entry.name}? This cannot be undone.`))return;state.history.splice(index,1);save();renderProgress();renderWorkouts();toast('Past entry deleted')});const add=$('#addPastWorkoutBtn');if(add)add.onclick=renderPastWorkoutForm;const addExercise=$('#addPastExerciseBtn');if(addExercise)addExercise.onclick=renderPastExerciseForm;const addCsv=$('#importCsvBtn');if(addCsv)addCsv.onclick=renderCsvImport}
 function renderPastWorkoutForm(){const panel=$('#pastWorkoutPanel');panel.classList.remove('hidden');panel.innerHTML=`<div class="past-form-top"><h3>Add a past workout</h3><button class="small-btn" id="cancelPastWorkout" type="button">CANCEL ×</button></div><p class="editor-help">Enter the date you actually trained. This is saved in your history only and will not mark a workout as completed today.</p><label class="editor-label" for="pastDate">WORKOUT DATE</label><input class="editor-input" id="pastDate" type="date" required max="${new Date().toISOString().slice(0,10)}"><label class="editor-label" for="pastSession">CHOOSE SESSION</label><select class="editor-input" id="pastSession">${workouts.map(w=>`<option value="${w.id}">${w.name}</option>`).join('')}</select><div id="pastExerciseFields"></div><button class="primary" id="savePastWorkout" type="button">SAVE PAST WORKOUT</button>`;
 const sel=$('#pastSession'),fields=$('#pastExerciseFields');function buildFields(){const w=workouts.find(x=>x.id===sel.value);fields.innerHTML=w.items.map((ex,i)=>`<div class="past-exercise"><h4>${ex[0]}</h4><div class="set-head"><span>SET</span><span>WEIGHT (KG)</span><span>REPS</span><span>✓</span></div>${Array.from({length:ex[1]},(_,j)=>`<div class="set-row"><span class="set-no">${j+1}</span><input type="number" min="0" step="0.5" placeholder="—" data-past-weight="${i}" data-set="${j}"><input type="number" min="0" step="1" placeholder="${ex[2]}" value="${ex[2]}" data-past-reps="${i}" data-set="${j}"><input class="check-set" type="checkbox" checked data-past-done="${i}" data-set="${j}"></div>`).join('')}</div>`).join('')};sel.onchange=buildFields;buildFields();$('#cancelPastWorkout').onclick=()=>panel.classList.add('hidden');$('#savePastWorkout').onclick=()=>{const date=$('#pastDate').value;if(!date){toast('Choose the date you trained');return}const w=workouts.find(x=>x.id===sel.value);const exercises=w.items.map((ex,i)=>({name:ex[0],sets:Array.from({length:ex[1]},(_,j)=>({weight:fields.querySelector(`[data-past-weight="${i}"][data-set="${j}"]`).value,reps:fields.querySelector(`[data-past-reps="${i}"][data-set="${j}"]`).value,done:fields.querySelector(`[data-past-done="${i}"][data-set="${j}"]`).checked}))}));if(!exercises.some(e=>e.sets.some(s=>s.done&&(s.weight||s.reps)))){toast('Enter at least one weight or rep result');return}const stamp=new Date(date+'T12:00:00').toISOString();const entry={id:w.id,name:w.name,week:state.week,date:stamp,exercises,manual:true};state.history.push(entry);for(const e of exercises)for(const s of e.sets.filter(x=>x.done&&Number(x.weight)>0)){const old=state.pbs[e.name];if(!old||Number(s.weight)>old.weight||(Number(s.weight)===old.weight&&Number(s.reps)>old.reps))state.pbs[e.name]={weight:Number(s.weight),reps:Number(s.reps)||0,date:stamp}}save();renderProgress();renderWorkouts();toast('Past workout added to history');}}
+
+function parseCsvRows(text){
+ const rows=[];let row=[],cell='',quoted=false;
+ for(let i=0;i<text.length;i++){
+  const ch=text[i],next=text[i+1];
+  if(quoted){if(ch==='"'&&next==='"'){cell+='"';i++}else if(ch==='"')quoted=false;else cell+=ch}
+  else if(ch==='"')quoted=true;
+  else if(ch===','){row.push(cell);cell=''}
+  else if(ch==='\\n'){row.push(cell.replace(/\\r$/,''));if(row.some(v=>v.trim()!==''))rows.push(row);row=[];cell=''}
+  else cell+=ch;
+ }
+ row.push(cell.replace(/\\r$/,''));if(row.some(v=>v.trim()!==''))rows.push(row);
+ return rows;
+}
+function csvDateStamp(raw,importedAt){
+ const d=new Date(raw);
+ return raw&&Number.isFinite(d.getTime())?new Date(d.getFullYear(),d.getMonth(),d.getDate(),12).toISOString():importedAt;
+}
+function renderCsvImport(){
+ const panel=$('#csvImportPanel');panel.classList.remove('hidden');
+ panel.innerHTML='<div class="past-form-top"><h3>Import historical CSV</h3><button class="small-btn" id="cancelCsvImport" type="button">CANCEL ×</button></div><p class="editor-help">Choose your original CSV file. STRONGER will preview it before adding anything. Existing workouts and personal bests will be kept.</p><label class="editor-label" for="historyCsvFile">SELECT CSV FILE</label><input class="editor-input" id="historyCsvFile" type="file" accept=".csv,text/csv"><div id="csvImportPreview" class="editor-help" aria-live="polite">No file selected yet.</div><button class="primary" id="confirmCsvImport" type="button" disabled>IMPORT HISTORY</button>';
+ $('#cancelCsvImport').onclick=()=>panel.classList.add('hidden');
+ const fileInput=$('#historyCsvFile'),preview=$('#csvImportPreview'),confirmBtn=$('#confirmCsvImport');
+ let prepared=null;
+ fileInput.onchange=async()=>{
+  prepared=null;confirmBtn.disabled=true;
+  const file=fileInput.files&&fileInput.files[0];if(!file)return;
+  try{
+   const raw=await file.text();
+   const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw));
+   const hash=[...new Uint8Array(digest)].map(b=>b.toString(16).padStart(2,'0')).join('');
+   if((state.csvImports||[]).some(x=>x.hash===hash)){preview.textContent='This exact CSV file has already been imported on this device. Nothing has been added.';return}
+   const rows=parseCsvRows(raw);if(rows.length<2)throw new Error('The file appears to be empty.');
+   const headers=rows[0].map(x=>x.trim().toLowerCase());
+   const required=['exercise name','date completed','set number','weight used (kg)','repetitions'];
+   const ix=required.map(h=>headers.indexOf(h));
+   if(ix.some(i=>i<0))throw new Error('I could not find all five expected column headings. Please check you selected the original CSV.');
+   const grouped=new Map();let validRows=0;
+   for(const cells of rows.slice(1)){
+    const get=i=>(cells[i]??'').trim();
+    const exercise=get(ix[0]),date=get(ix[1]),setNo=get(ix[2]),weight=get(ix[3]),reps=get(ix[4]);
+    if(!exercise&&!date&&!setNo&&!weight&&!reps)continue;
+    if(!exercise)continue;
+    const key=JSON.stringify([exercise,date]);
+    if(!grouped.has(key))grouped.set(key,{exercise,date,sets:[]});
+    grouped.get(key).sets.push({setNo,weight,reps,done:true});validRows++;
+   }
+   if(!validRows)throw new Error('No exercise rows were found in the CSV.');
+   prepared={hash,fileName:file.name,groups:[...grouped.values()],rows:validRows};
+   preview.textContent='Ready to import '+validRows+' set rows across '+prepared.groups.length+' exercise/date entries from "'+file.name+'". Repeated rows inside the CSV will be kept. Uncertain names, dates and values will remain exactly as written.';
+   confirmBtn.disabled=false;
+  }catch(err){preview.textContent=err.message||'The file could not be read.'}
+ };
+ confirmBtn.onclick=()=>{
+  if(!prepared)return;
+  if(!confirm('Import '+prepared.rows+' set rows across '+prepared.groups.length+' entries? Existing history will be kept.'))return;
+  const importedAt=new Date().toISOString();
+  for(const group of prepared.groups){
+   const stamp=csvDateStamp(group.date,importedAt);
+   const sets=group.sets.map(s=>({weight:s.weight,reps:s.reps,done:true,sourceSetNumber:s.setNo,sourceWeight:s.weight,sourceReps:s.reps}));
+   state.history.push({id:'csv-history',name:'Past exercise: '+group.exercise,week:state.week,date:stamp,sourceDate:group.date,sourceExerciseName:group.exercise,exercises:[{name:group.exercise,sets}],manual:true,manualExercise:true,csvImportHash:prepared.hash});
+   for(const s of sets){const weight=Number(s.weight),reps=Number(s.reps);if(s.weight!==''&&Number.isFinite(weight)&&weight>0){const old=state.pbs[group.exercise];if(!old||weight>old.weight||(weight===old.weight&&Number.isFinite(reps)&&reps>old.reps))state.pbs[group.exercise]={weight,reps:Number.isFinite(reps)?reps:0,date:stamp}}}
+  }
+  state.csvImports=state.csvImports||[];state.csvImports.push({hash:prepared.hash,fileName:prepared.fileName,importedAt,rows:prepared.rows,entries:prepared.groups.length});
+  save();panel.classList.add('hidden');renderProgress();renderWorkouts();toast(prepared.rows+' historical set rows imported');
+ };
+}
+
 function renderPastExerciseForm(){
  const panel=$('#pastExercisePanel');panel.classList.remove('hidden');
  panel.innerHTML=`<div class="past-form-top"><h3>Add past exercise data</h3><button class="small-btn" id="cancelPastExercise" type="button">CANCEL ×</button></div>
