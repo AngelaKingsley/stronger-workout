@@ -31,10 +31,10 @@ function parseCsvRows(text){
   if(quoted){if(ch==='"'&&next==='"'){cell+='"';i++}else if(ch==='"')quoted=false;else cell+=ch}
   else if(ch==='"')quoted=true;
   else if(ch===','){row.push(cell);cell=''}
-  else if(ch==='\\n'){row.push(cell.replace(/\\r$/,''));if(row.some(v=>v.trim()!==''))rows.push(row);row=[];cell=''}
+  else if(ch==='\n'){row.push(cell.replace(/\r$/,''));if(row.some(v=>v.trim()!==''))rows.push(row);row=[];cell=''}
   else cell+=ch;
  }
- row.push(cell.replace(/\\r$/,''));if(row.some(v=>v.trim()!==''))rows.push(row);
+ row.push(cell.replace(/\r$/,''));if(row.some(v=>v.trim()!==''))rows.push(row);
  return rows;
 }
 function csvDateStamp(raw,importedAt){
