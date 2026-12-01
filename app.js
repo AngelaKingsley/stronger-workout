@@ -6,7 +6,7 @@ if(!Array.isArray(state.history))state.history=[];if(!state.pbs)state.pbs={};if(
 state.week=Math.min(24,Math.max(1,Number(state.week)||1));
 // Replace the old sample programme, but retain all saved workout history and personal bests.
 if(state.programVersion!==2){delete state.workouts;state.programVersion=2;}
-workouts=workoutsForWeek(state.week);
+workouts=Array.isArray(state.workouts)&&state.workouts.length?state.workouts:workoutsForWeek(state.week);
 let current=null,timerSeconds=90,timerInterval=null;
 const $=s=>document.querySelector(s);
 function save(){state.workouts=workouts;state.programVersion=2;localStorage.setItem(KEY,JSON.stringify(state));renderStats()}
