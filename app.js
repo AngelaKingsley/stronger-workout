@@ -54,12 +54,22 @@ function previousFor(id,name,targetReps,note=''){
  if(!matches.length)return '<div class="previous"><strong>PREVIOUS PERFORMANCE · '+target+' REPS</strong><span>No previous results found at this rep target. Your other history is still saved.</span></div>';
  const {h,sets}=matches[0];
  const date=h.sourceDate!==undefined?(h.sourceDate||'Date uncertain'):new Date(h.date).toLocaleDateString('en-GB');
+ let displaySets=sets.slice();
+ // If the complete set sequence has been stored twice back-to-back, show it once.
+ const sameSet=(a,b)=>String(a.weight??'')===String(b.weight??'')&&String(a.reps??'')===String(b.reps??'');
+ if(displaySets.length>=2&&displaySets.length%2===0){
+  const half=displaySets.length/2;
+  if(displaySets.slice(0,half).every((set,i)=>sameSet(set,displaySets[i+half]))){
+   displaySets=displaySets.slice(0,half);
+  }
+ }
+ // Also suppress repeated imported set numbers within the same previous session.
  const seenSetNumbers=new Set();
- const displaySets=sets.filter((s,i)=>{
-  if(s.sourceSetNumber==null)return true;
-  const signature=String(s.sourceSetNumber)+'|'+String(s.weight??'')+'|'+String(s.reps??'');
-  if(seenSetNumbers.has(signature))return false;
-  seenSetNumbers.add(signature);
+ displaySets=displaySets.filter((set,i)=>{
+  if(set.sourceSetNumber==null)return true;
+  const number=String(set.sourceSetNumber);
+  if(seenSetNumbers.has(number))return false;
+  seenSetNumbers.add(number);
   return true;
  });
  const rows=displaySets.map((s,i)=>'<div class="previous-set" style="display:block;padding:5px 9px;margin-bottom:6px;background:#202529;border-radius:4px">Set '+(s.sourceSetNumber||i+1)+': '+(s.weight!==''&&s.weight!=null?s.weight+' kg':'—')+' × '+(s.reps!==''&&s.reps!=null?s.reps:'—')+'</div>').join('');
