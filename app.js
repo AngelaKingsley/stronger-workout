@@ -34,6 +34,7 @@ function previousExerciseKey(value,note=''){
   'face pull rope standing':'face pull',
   'face pull':'face pull',
   'leg curl roller':'leg curl roller',
+  'lateral raise db seated':'lateral raise dumbbell seated',
   'front raise db seated':'front raise dumbbell seated',
   'front raise dumbbell seated':'front raise dumbbell seated',
   'curl seated db supinating':'bicep curl seated supinated dumbbell',
