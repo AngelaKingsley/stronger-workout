@@ -298,6 +298,28 @@ const importCsvButton=$('#importCsvBtn');if(importCsvButton)importCsvButton.addE
 
 function switchTab(tab){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===tab));if(tab==='progress')renderProgress();if(tab==='programme')renderProgramme()}
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
+function restCompleteAlert(){
+ toast('Rest complete — next set!');
+ try{if(typeof navigator.vibrate==='function')navigator.vibrate([450,150,450,150,800,200,450])}catch(e){}
+ try{
+  const AudioCtx=window.AudioContext||window.webkitAudioContext;
+  if(!AudioCtx)return;
+  const ctx=new AudioCtx();
+  const notes=[880,660,880,1046];
+  notes.forEach((frequency,i)=>{
+   const at=ctx.currentTime+i*0.62;
+   const osc=ctx.createOscillator(),gain=ctx.createGain();
+   osc.type='sine';osc.frequency.value=frequency;
+   gain.gain.setValueAtTime(0.0001,at);
+   gain.gain.exponentialRampToValueAtTime(0.32,at+0.035);
+   gain.gain.setValueAtTime(0.32,at+0.38);
+   gain.gain.exponentialRampToValueAtTime(0.0001,at+0.52);
+   osc.connect(gain);gain.connect(ctx.destination);
+   osc.start(at);osc.stop(at+0.53);
+  });
+  setTimeout(()=>ctx.close().catch(()=>{}),3200);
+ }catch(e){}
+}
 function startRestTimer(seconds){
  stopTimer();
  timerSeconds=Math.max(1,Number(seconds)||90);
@@ -309,18 +331,13 @@ function startRestTimer(seconds){
   updateTimer();
   if(timerSeconds<=0){
    stopTimer();
-   toast('Rest complete — next set!');
-   if(navigator.vibrate)navigator.vibrate([250,120,250,120,450]);
-   try{
-    const AudioCtx=window.AudioContext||window.webkitAudioContext;
-    if(AudioCtx){const ctx=new AudioCtx();const play=(at)=>{const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='sine';osc.frequency.value=880;gain.gain.setValueAtTime(0.0001,at);gain.gain.exponentialRampToValueAtTime(0.18,at+0.02);gain.gain.exponentialRampToValueAtTime(0.0001,at+0.35);osc.connect(gain);gain.connect(ctx.destination);osc.start(at);osc.stop(at+0.36)};play(ctx.currentTime);play(ctx.currentTime+0.42);setTimeout(()=>ctx.close(),1200)}
-   }catch(e){}
+   restCompleteAlert();
   }
  },1000);
 }
 function updateTimer(){$('#timerDisplay').textContent=`${String(Math.floor(timerSeconds/60)).padStart(2,'0')}:${String(timerSeconds%60).padStart(2,'0')}`}
 function stopTimer(){clearInterval(timerInterval);timerInterval=null;$('#timerToggle').textContent='START'}
-$('#closeTimer').onclick=()=>{$('#timer').classList.add('hidden');stopTimer()};$('#timerPlus').onclick=()=>{timerSeconds+=30;updateTimer()};$('#timerMinus').onclick=()=>{timerSeconds=Math.max(0,timerSeconds-30);updateTimer()};$('#timerReset').onclick=()=>{stopTimer();timerSeconds=90;updateTimer()};$('#timerToggle').onclick=()=>{if(timerInterval){stopTimer();return}$('#timerToggle').textContent='PAUSE';timerInterval=setInterval(()=>{timerSeconds--;updateTimer();if(timerSeconds<=0){stopTimer();toast('Rest complete — next set!');if(navigator.vibrate)navigator.vibrate([200,100,200])}},1000)};
+$('#closeTimer').onclick=()=>{$('#timer').classList.add('hidden');stopTimer()};$('#timerPlus').onclick=()=>{timerSeconds+=30;updateTimer()};$('#timerMinus').onclick=()=>{timerSeconds=Math.max(0,timerSeconds-30);updateTimer()};$('#timerReset').onclick=()=>{stopTimer();timerSeconds=90;updateTimer()};$('#timerToggle').onclick=()=>{if(timerInterval){stopTimer();return}$('#timerToggle').textContent='PAUSE';timerInterval=setInterval(()=>{timerSeconds--;updateTimer();if(timerSeconds<=0){stopTimer();restCompleteAlert()}},1000)};
 $('#exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='stronger-workout-backup.json';a.click();URL.revokeObjectURL(a.href);toast('Backup exported')};
 let toastTimeout;function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>t.classList.remove('show'),2300)}
 state.workouts=workouts;localStorage.setItem(KEY,JSON.stringify(state));renderStats();renderWorkouts();renderProgress();renderProgramme();
