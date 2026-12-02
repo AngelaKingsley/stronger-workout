@@ -14,26 +14,40 @@ function phaseFor(w){return programmeBlocks.find(b=>w>=b.startWeek&&w<=b.endWeek
 function prescription(ex,w){return `${ex[1]} × ${ex[2]===1?'timed / max reps':ex[2]}`}
 function renderStats(){const sessions=state.history.filter(h=>!h.manualExercise).length;$('#sessionCount').textContent=sessions;$('#pbCount').textContent=Object.keys(state.pbs).length;$('#weekLabel').textContent=state.week;$('#weekChip').textContent=`WEEK ${state.week} / 24`;$('#progressSessions').textContent=sessions;$('#progressPBs').textContent=Object.keys(state.pbs).length}
 function renderWorkouts(){const done=state.history.filter(h=>!h.manual&&h.week===state.week).map(h=>h.id);$('#workoutGrid').innerHTML=workouts.map((w,i)=>`<button class="workout-card ${done.includes(w.id)?'done':''}" data-workout="${w.id}"><span class="workout-number">0${i+1} / SESSION</span><h3>${w.name}</h3><p>${w.focus}</p>${done.includes(w.id)?'<span class="done-label">✓ COMPLETED THIS WEEK</span>':''}<span class="arrow">↗</span></button>`).join('');document.querySelectorAll('[data-workout]').forEach(b=>b.onclick=()=>openWorkout(b.dataset.workout))}
-function previousExerciseKey(value){
+function previousExerciseKey(value,note=''){
  const key=value.toLowerCase().normalize('NFKD').replace(/[–—−]/g,'-').replace(/[()]/g,' ').replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ');
+ const angle=String(note||'').match(/(45|60)\s*°/);
+ if(key==='incline bench press dumbbell'&&angle)return 'incline bench press dumbbell '+angle[1]+' degree';
  const aliases={
   'barbell back squat':'squat barbell',
-  'back squat barbell':'squat barbell',
-  'barbell bench press':'bench press barbell',
-  'bench press barbell back off set':'bench press barbell back off set',
-  'lat pulldown neutral medium grip':'lateral pulldown neutral medium grip',
-  'face pull rope standing':'face pull',
+  'squat barbell':'squat barbell',
+  'bench press decline 15':'decline bench press barbell',
+  'decline bench press barbell':'decline bench press barbell',
   'decline db press':'decline bench press dumbbell',
-  'romanian deadlift rdl barbell':'romanian deadlift barbell',
+  'decline bench press dumbbell':'decline bench press dumbbell',
   'trap bar deadlift':'deadlift trap bar',
+  'deadlift trap bar':'deadlift trap bar',
   'lunge db alternating':'lunge dumbbell',
+  'lunge dumbbell':'lunge dumbbell',
+  'romanian deadlift rdl barbell':'romanian deadlift barbell',
+  'romanian deadlift barbell':'romanian deadlift barbell',
+  'face pull rope standing':'face pull',
+  'face pull':'face pull',
   'leg curl roller':'leg curl roller',
-  'dumbbell press 45 degree incline neutral':'incline bench press dumbbell'
+  'front raise db seated':'front raise dumbbell seated',
+  'front raise dumbbell seated':'front raise dumbbell seated',
+  'curl seated db supinating':'bicep curl seated supinated dumbbell',
+  'bicep curl seated supinated dumbbell':'bicep curl seated supinated dumbbell',
+  'dumbbell press 45 degree incline neutral':'incline bench press dumbbell 45 degree',
+  'incline bench press dumbbell':'incline bench press dumbbell',
+  'dumbbell press 60 degree incline neutral':'incline bench press dumbbell 60 degree',
+  'sos banded pull apart demonstration':'band pullaparts',
+  'band pullaparts':'band pullaparts'
  };
  return aliases[key]||key;
 }
-function previousFor(id,name){
- const key=previousExerciseKey(name);
+function previousFor(id,name,note=''){
+ const key=previousExerciseKey(name,note);
  const matches=state.history.map(h=>({h,ex:(h.exercises||[]).find(e=>previousExerciseKey(e.name)===key)})).filter(x=>x.ex&&x.ex.sets?.some(s=>s.done)).sort((a,b)=>new Date(b.h.date)-new Date(a.h.date));
  if(!matches.length)return '<div class="previous"><strong>PREVIOUS PERFORMANCE</strong><span>No previous results found for this exercise name yet. Your imported history is still saved.</span></div>';
  const {h,ex}=matches[0];
@@ -41,7 +55,7 @@ function previousFor(id,name){
  const sets=ex.sets.filter(s=>s.done).map((s,i)=>'<span>Set '+(s.sourceSetNumber||i+1)+': '+(s.weight!==''&&s.weight!=null?s.weight+' kg':'—')+' × '+(s.reps!==''&&s.reps!=null?s.reps:'—')+'</span>').join('');
  return '<div class="previous"><strong>PREVIOUS PERFORMANCE · '+date+'</strong><div class="previous-sets">'+sets+'</div></div>';
 }
-function openWorkout(id){current=workouts.find(w=>w.id===id);$('#workoutGrid').classList.add('hidden');const box=$('#activeWorkout');box.classList.remove('hidden');const draft=state.draft[id]||{};box.innerHTML=`<button class="back-button" id="backToWorkouts">← ALL WORKOUTS</button><h2 class="workout-title">${current.name}</h2><div class="workout-meta">${current.focus} · WEEK ${state.week} · Tap the tick when each set is complete</div><div id="exerciseList">${current.items.map((ex,i)=>{const name=ex[0],sets=(draft[name]||Array.from({length:ex[1]},()=>({weight:'',reps:ex[2],done:false})));return `<article class="exercise" data-ex="${i}"><div class="exercise-head"><div><h3>${name} ${ex[3]?`<span class="superset-tag">SUPERSET ${ex[3]}</span>`:''}</h3><div class="prescription">${prescription(ex,state.week)}</div>${ex[5]?`<div class="exercise-note">${ex[5]}</div>`:''}</div><button class="small-btn rest-trigger" data-rest="${ex[4]||90}">REST ${Math.floor((ex[4]||90)/60)}m${String((ex[4]||90)%60).padStart(2,'0')}s</button></div>${previousFor(id,name)}<div class="set-head"><span>SET</span><span>WEIGHT (KG)</span><span>REPS</span><span>✓</span></div>${sets.map((s,j)=>`<div class="set-row"><span class="set-no">${j+1}</span><input aria-label="Weight set ${j+1}" type="number" min="0" step="0.5" placeholder="—" value="${s.weight??''}" data-field="weight" data-set="${j}"><input aria-label="Reps set ${j+1}" type="number" min="0" step="1" placeholder="${ex[2]}" value="${s.reps??ex[2]}" data-field="reps" data-set="${j}"><input class="check-set" aria-label="Set completed" type="checkbox" data-field="done" data-set="${j}" ${s.done?'checked':''}></div>`).join('')}<div class="exercise-actions"><button class="outline-btn add-set">+ ADD SET</button></div></article>`}).join('')}</div><div class="finish-row"><button class="primary" id="finishWorkout">FINISH WORKOUT ✓</button><button class="secondary" id="openRest">REST TIMER</button></div>`;
+function openWorkout(id){current=workouts.find(w=>w.id===id);$('#workoutGrid').classList.add('hidden');const box=$('#activeWorkout');box.classList.remove('hidden');const draft=state.draft[id]||{};box.innerHTML=`<button class="back-button" id="backToWorkouts">← ALL WORKOUTS</button><h2 class="workout-title">${current.name}</h2><div class="workout-meta">${current.focus} · WEEK ${state.week} · Tap the tick when each set is complete</div><div id="exerciseList">${current.items.map((ex,i)=>{const name=ex[0],sets=(draft[name]||Array.from({length:ex[1]},()=>({weight:'',reps:ex[2],done:false})));return `<article class="exercise" data-ex="${i}"><div class="exercise-head"><div><h3>${name} ${ex[3]?`<span class="superset-tag">SUPERSET ${ex[3]}</span>`:''}</h3><div class="prescription">${prescription(ex,state.week)}</div>${ex[5]?`<div class="exercise-note">${ex[5]}</div>`:''}</div><button class="small-btn rest-trigger" data-rest="${ex[4]||90}">REST ${Math.floor((ex[4]||90)/60)}m${String((ex[4]||90)%60).padStart(2,'0')}s</button></div>${previousFor(id,name,ex[5])}<div class="set-head"><span>SET</span><span>WEIGHT (KG)</span><span>REPS</span><span>✓</span></div>${sets.map((s,j)=>`<div class="set-row"><span class="set-no">${j+1}</span><input aria-label="Weight set ${j+1}" type="number" min="0" step="0.5" placeholder="—" value="${s.weight??''}" data-field="weight" data-set="${j}"><input aria-label="Reps set ${j+1}" type="number" min="0" step="1" placeholder="${ex[2]}" value="${s.reps??ex[2]}" data-field="reps" data-set="${j}"><input class="check-set" aria-label="Set completed" type="checkbox" data-field="done" data-set="${j}" ${s.done?'checked':''}></div>`).join('')}<div class="exercise-actions"><button class="outline-btn add-set">+ ADD SET</button></div></article>`}).join('')}</div><div class="finish-row"><button class="primary" id="finishWorkout">FINISH WORKOUT ✓</button><button class="secondary" id="openRest">REST TIMER</button></div>`;
 $('#backToWorkouts').onclick=()=>{box.classList.add('hidden');$('#workoutGrid').classList.remove('hidden');renderWorkouts()};document.querySelectorAll('.rest-trigger').forEach(b=>b.onclick=()=>{timerSeconds=Number(b.dataset.rest)||90;showTimer()});$('#openRest').onclick=showTimer;
 box.querySelectorAll('.exercise').forEach(card=>{card.querySelectorAll('input').forEach(inp=>inp.onchange=()=>captureDraft());card.querySelector('.add-set').onclick=()=>{const row=document.createElement('div');row.className='set-row';const n=card.querySelectorAll('.set-row').length+1;row.innerHTML=`<span class="set-no">${n}</span><input type="number" min="0" step="0.5" placeholder="—" data-field="weight" data-set="${n-1}"><input type="number" min="0" step="1" placeholder="—" data-field="reps" data-set="${n-1}"><input class="check-set" type="checkbox" data-field="done" data-set="${n-1}">`;card.querySelector('.set-row:last-of-type')?.after(row);if(!row.previousElementSibling?.classList.contains('set-row'))card.querySelector('.set-head').after(row);row.querySelectorAll('input').forEach(x=>x.onchange=captureDraft);captureDraft()}});$('#finishWorkout').onclick=finishWorkout}
 function captureDraft(){if(!current)return;const d={};document.querySelectorAll('.exercise').forEach(card=>{const name=current.items[+card.dataset.ex][0];d[name]=[...card.querySelectorAll('.set-row')].map(row=>({weight:row.querySelector('[data-field=weight]').value,reps:row.querySelector('[data-field=reps]').value,done:row.querySelector('[data-field=done]').checked}))});state.draft[current.id]=d;save()}
