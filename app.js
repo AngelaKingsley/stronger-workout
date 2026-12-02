@@ -15,8 +15,8 @@ function prescription(ex,w){return `${ex[1]} × ${ex[2]===1?'timed / max reps':e
 function renderStats(){const sessions=state.history.filter(h=>!h.manualExercise).length;$('#sessionCount').textContent=sessions;$('#pbCount').textContent=Object.keys(state.pbs).length;$('#weekLabel').textContent=state.week;$('#weekChip').textContent=`WEEK ${state.week} / 24`;$('#progressSessions').textContent=sessions;$('#progressPBs').textContent=Object.keys(state.pbs).length}
 function renderWorkouts(){const done=state.history.filter(h=>!h.manual&&h.week===state.week).map(h=>h.id);$('#workoutGrid').innerHTML=workouts.map((w,i)=>`<button class="workout-card ${done.includes(w.id)?'done':''}" data-workout="${w.id}"><span class="workout-number">0${i+1} / SESSION</span><h3>${w.name}</h3><p>${w.focus}</p>${done.includes(w.id)?'<span class="done-label">✓ COMPLETED THIS WEEK</span>':''}<span class="arrow">↗</span></button>`).join('');document.querySelectorAll('[data-workout]').forEach(b=>b.onclick=()=>openWorkout(b.dataset.workout))}
 function previousFor(id,name){
- const key=name.trim().toLowerCase().replace(/\\s+/g,' ');
- const matches=state.history.map(h=>({h,ex:(h.exercises||[]).find(e=>e.name.trim().toLowerCase().replace(/\\s+/g,' ')===key)})).filter(x=>x.ex&&x.ex.sets?.some(s=>s.done)).sort((a,b)=>new Date(b.h.date)-new Date(a.h.date));
+ const key=name.trim().toLowerCase().replace(/\s+/g,' ');
+ const matches=state.history.map(h=>({h,ex:(h.exercises||[]).find(e=>e.name.trim().toLowerCase().replace(/\s+/g,' ')===key)})).filter(x=>x.ex&&x.ex.sets?.some(s=>s.done)).sort((a,b)=>new Date(b.h.date)-new Date(a.h.date));
  if(!matches.length)return '<div class="previous"><strong>PREVIOUS PERFORMANCE</strong><span>No previous results recorded for this exact exercise name yet.</span></div>';
  const {h,ex}=matches[0];
  const date=h.sourceDate!==undefined?(h.sourceDate||'Date uncertain'):new Date(h.date).toLocaleDateString('en-GB');
