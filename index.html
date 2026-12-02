@@ -44,6 +44,13 @@
       <div class="metric"><span>SESSIONS LOGGED</span><b id="progressSessions">0</b></div>
       <div class="metric"><span>PERSONAL BESTS</span><b id="progressPBs">0</b></div>
     </div>
+    <div class="progress-chart-card">
+      <div class="chart-heading"><div><div class="eyebrow">GETTING STRONGER</div><h3>Strength progression</h3></div></div>
+      <label class="editor-label" for="progressExerciseSelect">CHOOSE AN EXERCISE</label>
+      <select id="progressExerciseSelect" class="editor-input"></select>
+      <div id="exerciseProgressChart" class="exercise-progress-chart"><div class="empty">Log or import exercise history to see your chart.</div></div>
+      <p class="chart-note">Shows your heaviest completed set for each session. Historical entries are included where their dates are available.</p>
+    </div>
     <h3 class="subhead">Personal bests</h3><div id="pbList" class="list-card"></div>
     <h3 class="subhead">Workout history</h3><div id="historyList" class="list-card"></div>
     <button class="primary past-entry-button" id="addPastWorkoutBtn" type="button">+ ADD PAST WORKOUT</button>
