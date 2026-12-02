@@ -38,3 +38,21 @@
 /* Clear spacing for previous workout performance */
 .previous-sets{display:flex;flex-direction:column;gap:5px;margin-top:7px}
 .previous-set{display:block;padding:5px 9px!important;background:#202529;border-radius:4px;color:#d5dcde;font-size:11px;line-height:1.4}
+
+
+/* Exercise strength progression chart */
+.progress-chart-card{margin:18px 0 24px;padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.chart-heading h3{font:700 24px 'Barlow Condensed';margin:2px 0 12px}
+.progress-chart-card .editor-label{display:block;margin:10px 0 6px;font-size:10px;letter-spacing:1px;color:var(--muted);font-weight:700}
+.progress-chart-card .editor-input{width:100%;background:#101416;border:1px solid #384147;border-radius:5px;color:white;padding:12px;font:13px 'DM Sans'}
+.exercise-progress-chart{margin-top:12px;min-height:90px}
+.chart-summary{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:10px 0 0}
+.chart-summary strong{font:700 27px 'Barlow Condensed';color:var(--accent)}
+.chart-summary span,.chart-footnote,.chart-note{font-size:11px;color:var(--muted)}
+.progress-svg{display:block;width:100%;height:auto;overflow:visible}
+.chart-gridline{stroke:#30383d;stroke-width:1}
+.chart-axis-label{fill:#89949a;font:11px 'DM Sans',sans-serif}
+.chart-line{fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.chart-dot{fill:var(--accent);stroke:#111719;stroke-width:2}
+.chart-footnote{text-align:right;margin-top:2px}
+.chart-note{line-height:1.5;margin:10px 0 0}
