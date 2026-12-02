@@ -34,3 +34,7 @@
 
 /* STRONGER v10 manual history deletion controls */
 .history-actions{display:flex;align-items:center;gap:10px}.delete-history-btn{border:1px solid #754545;background:transparent;color:#ff8585;border-radius:4px;padding:6px 8px;font-size:9px;font-weight:800;letter-spacing:.5px}
+
+/* Clear spacing for previous workout performance */
+.previous-sets{display:flex;flex-direction:column;gap:5px;margin-top:7px}
+.previous-set{display:block;padding:5px 9px!important;background:#202529;border-radius:4px;color:#d5dcde;font-size:11px;line-height:1.4}
