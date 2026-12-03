@@ -299,6 +299,7 @@ const importCsvButton=$('#importCsvBtn');if(importCsvButton)importCsvButton.addE
 function switchTab(tab){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===tab));if(tab==='progress')renderProgress();if(tab==='programme')renderProgramme()}
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
 function restCompleteAlert(){
+ $('#timer').classList.add('hidden');
  toast('Rest complete — next set!');
  try{if(typeof navigator.vibrate==='function')navigator.vibrate([450,150,450,150,800,200,450])}catch(e){}
  try{
