@@ -82,13 +82,19 @@ box.querySelectorAll('.exercise').forEach(card=>{card.querySelector('.add-set').
  event.stopPropagation();
  const button=event.currentTarget;
  if(button.dataset.saving==='true')return;
- button.dataset.saving='true';
- try{finishWorkout()}
- catch(error){console.error('STRONGER finish workout error:',error);toast('Could not save this workout. Your sets are still here — please try again.');button.dataset.saving='false'}
+ try{
+  const saved=finishWorkout();
+  if(saved!==true)button.dataset.saving='false';
+  else button.dataset.saving='true';
+ }catch(error){
+  console.error('STRONGER finish workout error:',error);
+  toast('Could not save this workout. Your sets are still here — please try again.');
+  button.dataset.saving='false';
+ }
 })}
 document.addEventListener('change',event=>{const checkbox=event.target.closest?.('input[data-field="done"]');if(!checkbox||!$('#activeWorkout')?.contains(checkbox))return;if(checkbox.checked){const card=checkbox.closest('.exercise');const exercise=current?.items?.[Number(card?.dataset.ex)];startRestTimer(Number(exercise?.[4])||90)}captureDraft()},true);
 function captureDraft(){if(!current)return;const d={};document.querySelectorAll('.exercise').forEach(card=>{const name=current.items[+card.dataset.ex][0];d[name]=[...card.querySelectorAll('.set-row')].map(row=>({weight:row.querySelector('[data-field=weight]').value,reps:row.querySelector('[data-field=reps]').value,done:row.querySelector('[data-field=done]').checked}))});state.draft[current.id]=d;save()}
-function finishWorkout(){captureDraft();const exercises=current.items.map(ex=>({name:ex[0],sets:state.draft[current.id][ex[0]]}));if(!exercises.some(e=>e.sets.some(s=>s.done))){toast('Tick at least one completed set first');return}const entry={id:current.id,name:current.name,week:state.week,date:new Date().toISOString(),exercises};state.history.push(entry);for(const e of exercises){for(const s of e.sets.filter(x=>x.done&&Number(x.weight)>0)){const old=state.pbs[e.name];if(!old||Number(s.weight)>old.weight||(Number(s.weight)===old.weight&&Number(s.reps)>old.reps))state.pbs[e.name]={weight:Number(s.weight),reps:Number(s.reps)||0,date:entry.date}}}delete state.draft[current.id];save();toast('Workout saved. Strong work!');current=null;$('#activeWorkout').classList.add('hidden');$('#workoutGrid').classList.remove('hidden');renderWorkouts();renderProgress()}
+function finishWorkout(){captureDraft();const exercises=current.items.map(ex=>({name:ex[0],sets:state.draft[current.id][ex[0]]}));if(!exercises.some(e=>(e.sets||[]).some(s=>s.done))){toast('Tick at least one completed set first');return false}const entry={id:current.id,name:current.name,week:state.week,date:new Date().toISOString(),exercises};state.history.push(entry);for(const e of exercises){for(const s of e.sets.filter(x=>x.done&&Number(x.weight)>0)){const old=state.pbs[e.name];if(!old||Number(s.weight)>old.weight||(Number(s.weight)===old.weight&&Number(s.reps)>old.reps))state.pbs[e.name]={weight:Number(s.weight),reps:Number(s.reps)||0,date:entry.date}}}delete state.draft[current.id];save();toast('Workout saved. Strong work!');current=null;$('#activeWorkout').classList.add('hidden');$('#workoutGrid').classList.remove('hidden');renderWorkouts();renderProgress();return true}
 function renderExerciseChart(){
  const select=$('#progressExerciseSelect'),container=$('#exerciseProgressChart');
  if(!select||!container)return;
