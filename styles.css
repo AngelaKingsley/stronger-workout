@@ -56,3 +56,11 @@
 .chart-dot{fill:var(--accent);stroke:#111719;stroke-width:2}
 .chart-footnote{text-align:right;margin-top:2px}
 .chart-note{line-height:1.5;margin:10px 0 0}
+
+
+/* In-session exercise swap controls */
+.swap-exercise{color:var(--lime);border-color:#56663c}
+.swap-panel{margin-top:12px;padding:12px;background:#111619;border:1px solid #39434a;border-radius:7px}
+.swap-panel .editor-label{margin-top:0}
+.swap-panel .editor-input{margin:7px 0 10px}
+.swap-panel .secondary{width:100%}
